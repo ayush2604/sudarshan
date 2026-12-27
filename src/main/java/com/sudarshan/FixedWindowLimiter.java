@@ -1,3 +1,5 @@
+package com.sudarshan;
+
 class FixedWindowLimiter {
     private int numberOfRequestsMade;
     private final int numberOfRequestsAllowed;
