@@ -10,23 +10,24 @@ class FixedWindowLimiterTest {
     @Test
     void blocksRequestsAfterLimit() {
         int requests = 3;
-        long windowDuration = 2_000;
-        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDuration);
+        long windowDurationInMillis = 10_000;
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis);
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
         assertFalse(fixedWindowLimiter.allow());
     }
+
     @Test
     void allowRequestsAgainAfterWindow() throws InterruptedException {
         int requests = 3;
-        long windowDuration = 10_000;
-        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDuration);
+        long windowDurationInMillis = 2_000;
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis);
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
         assertFalse(fixedWindowLimiter.allow());
-        Thread.sleep(10_000);
+        Thread.sleep(2_500);
         assertTrue(fixedWindowLimiter.allow());
     }
 }

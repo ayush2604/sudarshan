@@ -4,17 +4,17 @@ class FixedWindowLimiter {
     private int numberOfRequestsMade;
     private final int numberOfRequestsAllowed;
     private long currentWindowStartTimestamp;
-    private final long windowDuration;
-    FixedWindowLimiter(int numberOfRequestsAllowed, long windowDuration) {
+    private final long windowDurationInMillis;
+    FixedWindowLimiter(int numberOfRequestsAllowed, long windowDurationInMillis) {
         this.numberOfRequestsMade = 0;
         this.numberOfRequestsAllowed = numberOfRequestsAllowed;
         this.currentWindowStartTimestamp = System.currentTimeMillis();
-        this.windowDuration = windowDuration;
+        this.windowDurationInMillis = windowDurationInMillis;
     }
     public boolean allow() {
         long requestTimestamp = System.currentTimeMillis();
         long durationElapsed = requestTimestamp - this.currentWindowStartTimestamp;
-        if(durationElapsed >= this.windowDuration) {
+        if(durationElapsed >= this.windowDurationInMillis) {
             this.numberOfRequestsMade = 0;
             this.currentWindowStartTimestamp = requestTimestamp;
         }
