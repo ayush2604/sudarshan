@@ -12,7 +12,8 @@ class FixedWindowLimiterTest {
     void blocksRequestsAfterLimit() {
         int requests = 3;
         long windowDurationInMillis = 10_000;
-        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis);
+        FakeTimeSource timeSource = new FakeTimeSource();
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
@@ -20,15 +21,32 @@ class FixedWindowLimiterTest {
     }
 
     @Test
-    void allowRequestsAgainAfterWindow() throws InterruptedException {
+    void allowRequestsAgainAfterWindow() {
         int requests = 3;
         long windowDurationInMillis = 2_000;
-        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis);
+        FakeTimeSource timeSource = new FakeTimeSource();
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
         assertFalse(fixedWindowLimiter.allow());
-        Thread.sleep(2_500);
+        timeSource.advance(2_500);
+        assertTrue(fixedWindowLimiter.allow());
+    }
+
+    @Test
+    void blockRequestsAfterLimitAndAllowAfterReset() {
+        int requests = 3;
+        long windowDurationInMillis = 10_000;
+        FakeTimeSource timeSource = new FakeTimeSource();
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
+        assertTrue(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow());
+        assertFalse(fixedWindowLimiter.allow());
+        timeSource.advance(9_999);
+        assertFalse(fixedWindowLimiter.allow());
+        timeSource.advance(1);
         assertTrue(fixedWindowLimiter.allow());
     }
 
@@ -36,23 +54,26 @@ class FixedWindowLimiterTest {
     void throwNegativeNumberOfRequests() {
         int requests = -1;
         long windowDurationInMillis = 1_000;
-        assertThrows(IllegalArgumentException.class, () -> new FixedWindowLimiter(requests,windowDurationInMillis));
+        FakeTimeSource timeSource = new FakeTimeSource();
+        assertThrows(IllegalArgumentException.class, () -> new FixedWindowLimiter(requests,windowDurationInMillis,timeSource));
     }
 
     @Test
     void throwNegativeOrZeroFixedWindowDuration() {
         int requests = 1;
         long windowDurationInMillis = 0;
-        assertThrows(IllegalArgumentException.class, () -> new FixedWindowLimiter(requests,windowDurationInMillis));
+        FakeTimeSource timeSource = new FakeTimeSource();
+        assertThrows(IllegalArgumentException.class, () -> new FixedWindowLimiter(requests,windowDurationInMillis,timeSource));
         long negativeWindowDurationInMillis = -1;
-        assertThrows(IllegalArgumentException.class, () -> new FixedWindowLimiter(requests,negativeWindowDurationInMillis));
+        assertThrows(IllegalArgumentException.class, () -> new FixedWindowLimiter(requests,negativeWindowDurationInMillis,timeSource));
     }
 
     @Test
     void blockRequestWithZeroNumberOfRequests() {
         int requests = 0;
         long windowDurationInMillis = 1_000;
-        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis);
+        FakeTimeSource timeSource = new FakeTimeSource();
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
         assertFalse(fixedWindowLimiter.allow());
     }
 }
