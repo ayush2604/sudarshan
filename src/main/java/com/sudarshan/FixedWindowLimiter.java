@@ -5,7 +5,8 @@ class FixedWindowLimiter {
     private final int numberOfRequestsAllowed;
     private long currentWindowStartTimestamp;
     private final long windowDurationInMillis;
-    FixedWindowLimiter(int numberOfRequestsAllowed, long windowDurationInMillis) {
+    private final TimeSource timeSource;
+    FixedWindowLimiter(int numberOfRequestsAllowed, long windowDurationInMillis, TimeSource timeSource) {
         if(numberOfRequestsAllowed < 0) {
             throw new IllegalArgumentException("Number of allowed requests cannot be negative.");
         }
@@ -14,11 +15,12 @@ class FixedWindowLimiter {
         }
         this.numberOfRequestsMade = 0;
         this.numberOfRequestsAllowed = numberOfRequestsAllowed;
-        this.currentWindowStartTimestamp = System.currentTimeMillis();
+        this.timeSource = timeSource;
+        this.currentWindowStartTimestamp = this.timeSource.currentTimeMillis();
         this.windowDurationInMillis = windowDurationInMillis;
     }
     public boolean allow() {
-        long requestTimestamp = System.currentTimeMillis();
+        long requestTimestamp = timeSource.currentTimeMillis();
         long durationElapsed = requestTimestamp - this.currentWindowStartTimestamp;
         if(durationElapsed >= this.windowDurationInMillis) {
             this.numberOfRequestsMade = 0;
