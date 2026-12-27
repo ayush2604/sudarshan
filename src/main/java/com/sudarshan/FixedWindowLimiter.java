@@ -24,16 +24,4 @@ class FixedWindowLimiter {
         }
         else return false;
     }
-
-    public static void main(String[] args) throws InterruptedException {
-        int requests = 3;
-        int numberOfCalls = 5;
-        long windowDuration = 2_000;
-        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDuration);
-        for(int i=0;i<numberOfCalls;i++) {
-            System.out.println(fixedWindowLimiter.allow());
-        }
-        Thread.sleep(2100);
-        System.out.println(fixedWindowLimiter.allow());
-    }
 }
