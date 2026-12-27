@@ -1,18 +1,20 @@
+package com.sudarshan;
+
 class FixedWindowLimiter {
     private int numberOfRequestsMade;
     private final int numberOfRequestsAllowed;
     private long currentWindowStartTimestamp;
-    private final long windowDuration;
-    FixedWindowLimiter(int numberOfRequestsAllowed, long windowDuration) {
+    private final long windowDurationInMillis;
+    FixedWindowLimiter(int numberOfRequestsAllowed, long windowDurationInMillis) {
         this.numberOfRequestsMade = 0;
         this.numberOfRequestsAllowed = numberOfRequestsAllowed;
         this.currentWindowStartTimestamp = System.currentTimeMillis();
-        this.windowDuration = windowDuration;
+        this.windowDurationInMillis = windowDurationInMillis;
     }
     public boolean allow() {
         long requestTimestamp = System.currentTimeMillis();
         long durationElapsed = requestTimestamp - this.currentWindowStartTimestamp;
-        if(durationElapsed >= this.windowDuration) {
+        if(durationElapsed >= this.windowDurationInMillis) {
             this.numberOfRequestsMade = 0;
             this.currentWindowStartTimestamp = requestTimestamp;
         }
@@ -21,17 +23,5 @@ class FixedWindowLimiter {
             return true;
         }
         else return false;
-    }
-
-    public static void main(String[] args) throws InterruptedException {
-        int requests = 3;
-        int numberOfCalls = 5;
-        long windowDuration = 2_000;
-        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDuration);
-        for(int i=0;i<numberOfCalls;i++) {
-            System.out.println(fixedWindowLimiter.allow());
-        }
-        Thread.sleep(2100);
-        System.out.println(fixedWindowLimiter.allow());
     }
 }
