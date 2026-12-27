@@ -6,6 +6,12 @@ class FixedWindowLimiter {
     private long currentWindowStartTimestamp;
     private final long windowDurationInMillis;
     FixedWindowLimiter(int numberOfRequestsAllowed, long windowDurationInMillis) {
+        if(numberOfRequestsAllowed < 0) {
+            throw new IllegalArgumentException("Number of allowed requests cannot be negative.");
+        }
+        if(windowDurationInMillis <= 0) {
+            throw new IllegalArgumentException("Window duration should be positive.");
+        }
         this.numberOfRequestsMade = 0;
         this.numberOfRequestsAllowed = numberOfRequestsAllowed;
         this.currentWindowStartTimestamp = System.currentTimeMillis();
