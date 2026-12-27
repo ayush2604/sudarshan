@@ -44,8 +44,8 @@ class FixedWindowLimiterTest {
         int requests = 1;
         long windowDurationInMillis = 0;
         assertThrows(IllegalArgumentException.class, () -> new FixedWindowLimiter(requests,windowDurationInMillis));
-        windowDurationInMillis = -1;
-        assertThrows(IllegalArgumentException.class, () -> new FixedWindowLimiter(requests,windowDurationInMillis));
+        long negativeWindowDurationInMillis = -1;
+        assertThrows(IllegalArgumentException.class, () -> new FixedWindowLimiter(requests,negativeWindowDurationInMillis));
     }
 
     @Test
