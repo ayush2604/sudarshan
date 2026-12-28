@@ -91,5 +91,6 @@ class FixedWindowLimiterTest {
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
+        assertFalse(fixedWindowLimiter.allow());
     }
 }
