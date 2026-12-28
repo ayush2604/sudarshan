@@ -76,4 +76,20 @@ class FixedWindowLimiterTest {
         FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
         assertFalse(fixedWindowLimiter.allow());
     }
+
+    @Test
+    void allowTwiceTheLimitAroundWindowEdge() {
+        int requests = 3;
+        long windowDurationInMillis = 10_000;
+        FakeTimeSource timeSource = new FakeTimeSource();
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
+        timeSource.advance(9_900);
+        assertTrue(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow());
+        timeSource.advance(100);
+        assertTrue(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow());
+    }
 }
