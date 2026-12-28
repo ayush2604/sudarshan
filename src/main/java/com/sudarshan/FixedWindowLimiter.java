@@ -1,6 +1,6 @@
 package com.sudarshan;
 
-class FixedWindowLimiter {
+class FixedWindowLimiter implements RateLimiter {
     private int numberOfRequestsMade;
     private final int numberOfRequestsAllowed;
     private long currentWindowStartTimestamp;
@@ -19,6 +19,8 @@ class FixedWindowLimiter {
         this.currentWindowStartTimestamp = this.timeSource.currentTimeMillis();
         this.windowDurationInMillis = windowDurationInMillis;
     }
+
+    @Override
     public boolean allow() {
         long requestTimestamp = timeSource.currentTimeMillis();
         long durationElapsed = requestTimestamp - this.currentWindowStartTimestamp;

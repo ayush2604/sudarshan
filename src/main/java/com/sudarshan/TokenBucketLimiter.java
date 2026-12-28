@@ -1,6 +1,6 @@
 package com.sudarshan;
 
-class TokenBucketLimiter {
+class TokenBucketLimiter implements RateLimiter {
     private double availableTokens;
     private long lastRefillTimestamp;
     private final double refillRatePerMillis;
@@ -19,6 +19,8 @@ class TokenBucketLimiter {
         this.refillRatePerMillis = refillRatePerMillis;
         this.maxTokens = maxTokens;
     }
+
+    @Override
     public boolean allow() {
         long requestTimestamp = timeSource.currentTimeMillis();
         long durationElapsed = requestTimestamp - this.lastRefillTimestamp;
