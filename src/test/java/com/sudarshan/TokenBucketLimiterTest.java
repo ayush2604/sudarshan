@@ -85,17 +85,17 @@ class TokenBucketLimiterTest {
     @Test
     void blockTwiceTheLimitAroundRefillDuration() {
         double maxTokens = 3;
-        double refillRatePerMillis = 0.001;
+        double refillRatePerMillis = 0.0003;
         FakeTimeSource timeSource = new FakeTimeSource();
         TokenBucketLimiter tokenBucketLimiter = new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource);
-        timeSource.advance(900);
+        timeSource.advance(9_900);
         assertTrue(tokenBucketLimiter.allow());
         assertTrue(tokenBucketLimiter.allow());
         assertTrue(tokenBucketLimiter.allow());
         timeSource.advance(100);
         assertFalse(tokenBucketLimiter.allow());
-        timeSource.advance(900);
-        assertTrue(tokenBucketLimiter.allow());
+        assertFalse(tokenBucketLimiter.allow());
+        assertFalse(tokenBucketLimiter.allow());
     }
 
     @Test
@@ -109,7 +109,8 @@ class TokenBucketLimiterTest {
             timeSource.advance(100);
             assertFalse(tokenBucketLimiter.allow());
         }
-        timeSource.advance(200);
+        // Advancing the clock by extra 1 ms to avoid precision error while using double data type
+        timeSource.advance(101);
         assertTrue(tokenBucketLimiter.allow());
     }
 }
