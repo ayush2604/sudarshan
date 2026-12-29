@@ -1,3 +1,5 @@
 package com.trafficinspector.api;
 
-record CheckRequest(String rule, String userId) {}
+import jakarta.validation.constraints.NotBlank;
+
+record CheckRequest(@NotBlank String rule, @NotBlank String userId) {}
