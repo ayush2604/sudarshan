@@ -11,7 +11,7 @@ import com.trafficinspector.limiter.FixedWindowLimiter;
 @Configuration
 class LimiterConfig {
     @Bean
-    PerUserLimiter getFixedWindowLimiter() {
+    PerUserLimiter getPerUserLimiter() {
         int requestsPerMinute = 5;
         long windowDurationInMillis = 60*1_000;
         TimeSource timeSource = new SystemTimeSource();
