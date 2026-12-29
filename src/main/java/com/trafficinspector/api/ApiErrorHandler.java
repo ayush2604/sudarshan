@@ -1,0 +1,31 @@
+package com.trafficinspector.api;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@Order(Ordered.HIGHEST_PRECEDENCE)
+@RestControllerAdvice
+public class ApiErrorHandler {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ProblemDetail handleInvalidFields(MethodArgumentNotValidException exception) {
+        Map<String, String> fields = new HashMap<>();
+        for(FieldError error: exception.getBindingResult().getFieldErrors()) {
+            fields.put(error.getField(), error.getDefaultMessage());
+        }
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.BAD_REQUEST, 
+            "Some fields are missing or empty."
+        );
+        problem.setProperty("fields", fields);
+        return problem;
+    }
+}
