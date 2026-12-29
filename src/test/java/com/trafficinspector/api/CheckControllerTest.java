@@ -64,4 +64,13 @@ class CheckControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields.rule").exists());
     }
+
+    @Test
+     void brokenJsonUsesTheSameErrorFormat() throws Exception {
+          mockMvc.perform(post("/v1/check")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{oops"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.title").exists());
+}
 }
