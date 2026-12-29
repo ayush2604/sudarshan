@@ -1,4 +1,4 @@
-package com.sudarshan.limiter;
+package com.trafficinspector.limiter;
 
 import java.util.function.Supplier;
 import java.util.Map;

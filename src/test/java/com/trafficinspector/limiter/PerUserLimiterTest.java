@@ -1,4 +1,4 @@
-package com.sudarshan.limiter;
+package com.trafficinspector.limiter;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;

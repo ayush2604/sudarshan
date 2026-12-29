@@ -1,4 +1,4 @@
-package com.sudarshan.limiter;
+package com.trafficinspector.limiter;
 
 class FakeTimeSource implements TimeSource {
     private long currentTime = 0;
