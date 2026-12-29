@@ -21,7 +21,7 @@ class FixedWindowLimiter implements RateLimiter {
     }
 
     @Override
-    public synchronized boolean allow() {
+    public synchronized LimitDecision allow() {
         long requestTimestamp = timeSource.currentTimeMillis();
         long durationElapsed = requestTimestamp - this.currentWindowStartTimestamp;
         if(durationElapsed >= this.windowDurationInMillis) {
@@ -30,8 +30,8 @@ class FixedWindowLimiter implements RateLimiter {
         }
         if(this.numberOfRequestsMade < this.numberOfRequestsAllowed) { 
             this.numberOfRequestsMade++;
-            return true;
+            return new LimitDecision(true, this.numberOfRequestsAllowed - this.numberOfRequestsMade , 0);
         }
-        else return false;
+        else return new LimitDecision(false, 0, this.currentWindowStartTimestamp + this.windowDurationInMillis - requestTimestamp);
     }
 }
