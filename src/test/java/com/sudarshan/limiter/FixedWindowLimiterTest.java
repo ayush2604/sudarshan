@@ -126,4 +126,58 @@ class FixedWindowLimiterTest {
         }
         assertEquals(requests,totalCallsAllowed.get());
     }
+
+    @Test
+    void remainingCountDecreases() {
+        int requests = 3;
+        long windowDurationInMillis = 10_000;
+        FakeTimeSource timeSource = new FakeTimeSource();
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
+        LimitDecision expectedLimitDecision1 = new LimitDecision(true,2,0);
+        LimitDecision actualLimitDecision1 = fixedWindowLimiter.allow();
+        assertEquals(expectedLimitDecision1, actualLimitDecision1);
+        LimitDecision expectedLimitDecision2 = new LimitDecision(true,1,0);
+        LimitDecision actualLimitDecision2 = fixedWindowLimiter.allow();
+        assertEquals(expectedLimitDecision2, actualLimitDecision2);
+        LimitDecision expectedLimitDecision3 = new LimitDecision(true,0,0);
+        LimitDecision actualLimitDecision3 = fixedWindowLimiter.allow();
+        assertEquals(expectedLimitDecision3, actualLimitDecision3);
+    }
+
+    @Test
+    void waitLastsTillWindowEnds() {
+        int requests = 2;
+        long windowDurationInMillis = 10_000;
+        FakeTimeSource timeSource = new FakeTimeSource();
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
+        LimitDecision expectedLimitDecision1 = new LimitDecision(true,1,0);
+        LimitDecision actualLimitDecision1 = fixedWindowLimiter.allow();
+        assertEquals(expectedLimitDecision1, actualLimitDecision1);
+        timeSource.advance(7000);
+        LimitDecision expectedLimitDecision2 = new LimitDecision(true,0,0);
+        LimitDecision actualLimitDecision2 = fixedWindowLimiter.allow();
+        assertEquals(expectedLimitDecision2, actualLimitDecision2);
+        LimitDecision expectedLimitDecision3 = new LimitDecision(false,0,3_000);
+        LimitDecision actualLimitDecision3 = fixedWindowLimiter.allow();
+        assertEquals(expectedLimitDecision3, actualLimitDecision3);
+    }
+
+    @Test
+    void waitIsCorrectAfterReset() {
+        int requests = 0;
+        long windowDurationInMillis = 10_000;
+        FakeTimeSource timeSource = new FakeTimeSource();
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
+        LimitDecision expectedLimitDecision1 = new LimitDecision(false,0,10_000);
+        LimitDecision actualLimitDecision1 = fixedWindowLimiter.allow();
+        assertEquals(expectedLimitDecision1, actualLimitDecision1);
+        timeSource.advance(12_000);
+        LimitDecision expectedLimitDecision2 = new LimitDecision(false,0,10_000);
+        LimitDecision actualLimitDecision2 = fixedWindowLimiter.allow();
+        assertEquals(expectedLimitDecision2, actualLimitDecision2);
+        timeSource.advance(3_000);
+        LimitDecision expectedLimitDecision3 = new LimitDecision(false,0,7_000);
+        LimitDecision actualLimitDecision3 = fixedWindowLimiter.allow();
+        assertEquals(expectedLimitDecision3, actualLimitDecision3);
+    } 
 }

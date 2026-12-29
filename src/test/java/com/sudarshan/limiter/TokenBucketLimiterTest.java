@@ -146,4 +146,36 @@ class TokenBucketLimiterTest {
         }
         assertEquals(maxTokens,totalCallsAllowed.get());
     }
+
+    @Test
+    void waitForNextToken() {
+        long maxTokens = 2;
+        double refillRatePerMillis = 0.001;
+        FakeTimeSource timeSource = new FakeTimeSource();
+        TokenBucketLimiter tokenBucketLimiter = new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource);
+        LimitDecision expectedLimitDecision1 = new LimitDecision(true,1,0);
+        LimitDecision actualLimitDecision1 = tokenBucketLimiter.allow();
+        assertEquals(expectedLimitDecision1, actualLimitDecision1);
+        LimitDecision expectedLimitDecision2 = new LimitDecision(true,0,0);
+        LimitDecision actualLimitDecision2 = tokenBucketLimiter.allow();
+        assertEquals(expectedLimitDecision2, actualLimitDecision2);
+        timeSource.advance(400);
+        LimitDecision expectedLimitDecision3 = new LimitDecision(false,0,600);
+        LimitDecision actualLimitDecision3 = tokenBucketLimiter.allow();
+        assertEquals(expectedLimitDecision3, actualLimitDecision3);
+    }
+
+    @Test
+    void waitDurationRoundsUp() {
+        long maxTokens = 1;
+        double refillRatePerMillis = 0.003;
+        FakeTimeSource timeSource = new FakeTimeSource();
+        TokenBucketLimiter tokenBucketLimiter = new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource);
+        LimitDecision expectedLimitDecision1 = new LimitDecision(true,0,0);
+        LimitDecision actualLimitDecision1 = tokenBucketLimiter.allow();
+        assertEquals(expectedLimitDecision1, actualLimitDecision1);
+        LimitDecision expectedLimitDecision2 = new LimitDecision(false,0,334);
+        LimitDecision actualLimitDecision2 = tokenBucketLimiter.allow();
+        assertEquals(expectedLimitDecision2, actualLimitDecision2);
+    }
 }

@@ -93,4 +93,18 @@ class PerUserLimiterTest {
         }
         assertEquals(maxTokens*totalNumberOfUsers,totalCallsAllowed.get());
     }
+
+    @Test
+    void eachUserHasOwnRemainingCount() {
+        FakeTimeSource timeSource = new FakeTimeSource();
+        PerUserLimiter perUserLimiter = new PerUserLimiter(
+            () -> new FixedWindowLimiter(3,1000,timeSource)
+        );
+        LimitDecision limitDecision1 = perUserLimiter.allow("AAAAA");
+        assertEquals(2, limitDecision1.remaining());
+        LimitDecision limitDecision2 = perUserLimiter.allow("AAAAA");
+        assertEquals(1, limitDecision2.remaining());
+        LimitDecision limitDecision3 = perUserLimiter.allow("BBBBB");
+        assertEquals(2 ,limitDecision3.remaining());
+    }
 }
