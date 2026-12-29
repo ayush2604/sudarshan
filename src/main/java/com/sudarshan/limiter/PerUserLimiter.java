@@ -10,7 +10,7 @@ class PerUserLimiter {
     PerUserLimiter(Supplier<RateLimiter> limiterFactory) {
         this.limiterFactory = limiterFactory;
     }
-    public boolean allow(String userId) {
+    public LimitDecision allow(String userId) {
         RateLimiter rateLimiter = limitersByUser.computeIfAbsent(userId, id -> limiterFactory.get());
         return rateLimiter.allow();
     }
