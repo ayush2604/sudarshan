@@ -3,8 +3,14 @@ package com.sudarshan;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.ArrayList;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 class FixedWindowLimiterTest {
     
@@ -92,5 +98,32 @@ class FixedWindowLimiterTest {
         assertTrue(fixedWindowLimiter.allow());
         assertTrue(fixedWindowLimiter.allow());
         assertFalse(fixedWindowLimiter.allow());
+    }
+
+    @Test
+    void multipleThreadsCannotExceedLimit() throws InterruptedException {
+        int requests = 1000;
+        long windowDurationInMillis = 10_000;
+        FakeTimeSource timeSource = new FakeTimeSource();
+        FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
+        int numberOfThreads = 10;
+        int totalNumberOfCallsPerThread = 1000;
+        AtomicInteger totalCallsAllowed = new AtomicInteger(0);
+        List<Thread> callingThreads = new ArrayList<>();
+        for(int numThread = 0; numThread < numberOfThreads; numThread++) {
+            Thread worker = new Thread(() -> {
+                for(int numCall = 0; numCall < totalNumberOfCallsPerThread; numCall++) {
+                    if(fixedWindowLimiter.allow()) {
+                        totalCallsAllowed.incrementAndGet();
+                    }
+                }
+            });
+            callingThreads.add(worker);
+            worker.start();
+        }
+        for(int numThread = 0; numThread < numberOfThreads; numThread++) {
+            callingThreads.get(numThread).join();
+        }
+        assertEquals(requests,totalCallsAllowed.get());
     }
 }

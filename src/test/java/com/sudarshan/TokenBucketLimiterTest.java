@@ -3,8 +3,14 @@ package com.sudarshan;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.ArrayList;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 class TokenBucketLimiterTest {
 
@@ -112,5 +118,32 @@ class TokenBucketLimiterTest {
         // Advancing the clock by extra 1 ms to avoid precision error while using double data type
         timeSource.advance(101);
         assertTrue(tokenBucketLimiter.allow());
+    }
+
+    @Test
+    void multipleThreadsCannotExceedLimit() throws InterruptedException {
+        long maxTokens = 1000;
+        double refillRatePerMillis = 0.01;
+        FakeTimeSource timeSource = new FakeTimeSource();
+        TokenBucketLimiter tokenBucketLimiter = new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource);
+        int numberOfThreads = 10;
+        int totalNumberOfCallsPerThread = 1000;
+        AtomicInteger totalCallsAllowed = new AtomicInteger(0);
+        List<Thread> callingThreads = new ArrayList<>();
+        for(int numThread = 0; numThread < numberOfThreads; numThread++) {
+            Thread worker = new Thread(() -> {
+                for(int numCall = 0; numCall < totalNumberOfCallsPerThread; numCall++) {
+                    if(tokenBucketLimiter.allow()) {
+                        totalCallsAllowed.incrementAndGet();
+                    }
+                }
+            });
+            callingThreads.add(worker);
+            worker.start();
+        }
+        for(int numThread = 0; numThread < numberOfThreads; numThread++) {
+            callingThreads.get(numThread).join();
+        }
+        assertEquals(maxTokens,totalCallsAllowed.get());
     }
 }
