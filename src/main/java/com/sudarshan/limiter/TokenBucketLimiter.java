@@ -21,7 +21,7 @@ class TokenBucketLimiter implements RateLimiter {
     }
 
     @Override
-    public synchronized boolean allow() {
+    public synchronized LimitDecision allow() {
         long requestTimestamp = timeSource.currentTimeMillis();
         long durationElapsed = requestTimestamp - this.lastRefillTimestamp;
         double tokensToAdd = durationElapsed * this.refillRatePerMillis;
@@ -29,10 +29,10 @@ class TokenBucketLimiter implements RateLimiter {
         this.lastRefillTimestamp = requestTimestamp;
         if(this.availableTokens >= 1) {
             this.availableTokens--;
-            return true;
+            return new LimitDecision(true, (int)this.availableTokens, 0);
         }
         else {
-            return false;
+            return new LimitDecision(false, 0, (long)Math.ceil((1.0D - this.availableTokens)/this.refillRatePerMillis));
         }
     }
 }
