@@ -1,12 +1,12 @@
 package com.trafficinspector.limiter;
 
-class FixedWindowLimiter implements RateLimiter {
+public class FixedWindowLimiter implements RateLimiter {
     private int numberOfRequestsMade;
     private final int numberOfRequestsAllowed;
     private long currentWindowStartTimestamp;
     private final long windowDurationInMillis;
     private final TimeSource timeSource;
-    FixedWindowLimiter(int numberOfRequestsAllowed, long windowDurationInMillis, TimeSource timeSource) {
+    public FixedWindowLimiter(int numberOfRequestsAllowed, long windowDurationInMillis, TimeSource timeSource) {
         if(numberOfRequestsAllowed < 0) {
             throw new IllegalArgumentException("Number of allowed requests cannot be negative.");
         }

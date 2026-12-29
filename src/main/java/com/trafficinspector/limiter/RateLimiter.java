@@ -1,5 +1,5 @@
 package com.trafficinspector.limiter;
 
-interface RateLimiter {
+public interface RateLimiter {
     LimitDecision allow();
 }

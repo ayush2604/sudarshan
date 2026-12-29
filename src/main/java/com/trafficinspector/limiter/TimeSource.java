@@ -1,5 +1,5 @@
 package com.trafficinspector.limiter;
 
-interface TimeSource {
+public interface TimeSource {
     long currentTimeMillis();
 }
