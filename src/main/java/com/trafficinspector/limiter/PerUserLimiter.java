@@ -4,10 +4,10 @@ import java.util.function.Supplier;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-class PerUserLimiter {
+public class PerUserLimiter {
     private final Supplier<RateLimiter> limiterFactory;
     private final Map<String,RateLimiter> limitersByUser = new ConcurrentHashMap<>();
-    PerUserLimiter(Supplier<RateLimiter> limiterFactory) {
+    public PerUserLimiter(Supplier<RateLimiter> limiterFactory) {
         this.limiterFactory = limiterFactory;
     }
     public LimitDecision allow(String userId) {
