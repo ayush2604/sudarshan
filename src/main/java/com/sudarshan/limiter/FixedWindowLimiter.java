@@ -1,4 +1,4 @@
-package com.sudarshan;
+package com.sudarshan.limiter;
 
 class FixedWindowLimiter implements RateLimiter {
     private int numberOfRequestsMade;

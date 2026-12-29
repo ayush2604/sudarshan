@@ -1,4 +1,4 @@
-package com.sudarshan;
+package com.sudarshan.limiter;
 
 class TokenBucketLimiter implements RateLimiter {
     private double availableTokens;

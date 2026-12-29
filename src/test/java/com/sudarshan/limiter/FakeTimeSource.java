@@ -1,4 +1,4 @@
-package com.sudarshan;
+package com.sudarshan.limiter;
 
 class FakeTimeSource implements TimeSource {
     private long currentTime = 0;
