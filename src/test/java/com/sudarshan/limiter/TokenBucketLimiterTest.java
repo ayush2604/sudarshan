@@ -20,10 +20,10 @@ class TokenBucketLimiterTest {
         double refillRatePerMillis = 0.001;
         FakeTimeSource timeSource = new FakeTimeSource();
         TokenBucketLimiter tokenBucketLimiter = new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource);
-        assertTrue(tokenBucketLimiter.allow());
-        assertTrue(tokenBucketLimiter.allow());
-        assertTrue(tokenBucketLimiter.allow());
-        assertFalse(tokenBucketLimiter.allow());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertFalse(tokenBucketLimiter.allow().allowed());
     }
 
     @Test
@@ -32,14 +32,14 @@ class TokenBucketLimiterTest {
         double refillRatePerMillis = 0.001;
         FakeTimeSource timeSource = new FakeTimeSource();
         TokenBucketLimiter tokenBucketLimiter = new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource);
-        assertTrue(tokenBucketLimiter.allow());
-        assertTrue(tokenBucketLimiter.allow());
-        assertTrue(tokenBucketLimiter.allow());
-        assertFalse(tokenBucketLimiter.allow());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertFalse(tokenBucketLimiter.allow().allowed());
         timeSource.advance(999);
-        assertFalse(tokenBucketLimiter.allow());
+        assertFalse(tokenBucketLimiter.allow().allowed());
         timeSource.advance(1);
-        assertTrue(tokenBucketLimiter.allow());
+        assertTrue(tokenBucketLimiter.allow().allowed());
     }
 
     @Test
@@ -48,15 +48,15 @@ class TokenBucketLimiterTest {
         double refillRatePerMillis = 0.001;
         FakeTimeSource timeSource = new FakeTimeSource();
         TokenBucketLimiter tokenBucketLimiter = new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource);
-        assertTrue(tokenBucketLimiter.allow());
-        assertTrue(tokenBucketLimiter.allow());
-        assertTrue(tokenBucketLimiter.allow());
-        assertFalse(tokenBucketLimiter.allow());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertFalse(tokenBucketLimiter.allow().allowed());
         timeSource.advance(3_600_000);
-        assertTrue(tokenBucketLimiter.allow());
-        assertTrue(tokenBucketLimiter.allow());
-        assertTrue(tokenBucketLimiter.allow());
-        assertFalse(tokenBucketLimiter.allow());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertFalse(tokenBucketLimiter.allow().allowed());
     }
 
     @Test
@@ -83,9 +83,9 @@ class TokenBucketLimiterTest {
         double refillRatePerMillis = 0.001;
         FakeTimeSource timeSource = new FakeTimeSource();
         TokenBucketLimiter tokenBucketLimiter = new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource);
-        assertFalse(tokenBucketLimiter.allow());
+        assertFalse(tokenBucketLimiter.allow().allowed());
         timeSource.advance(1_000);
-        assertFalse(tokenBucketLimiter.allow());
+        assertFalse(tokenBucketLimiter.allow().allowed());
     }
 
     @Test
@@ -95,13 +95,13 @@ class TokenBucketLimiterTest {
         FakeTimeSource timeSource = new FakeTimeSource();
         TokenBucketLimiter tokenBucketLimiter = new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource);
         timeSource.advance(9_900);
-        assertTrue(tokenBucketLimiter.allow());
-        assertTrue(tokenBucketLimiter.allow());
-        assertTrue(tokenBucketLimiter.allow());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertTrue(tokenBucketLimiter.allow().allowed());
+        assertTrue(tokenBucketLimiter.allow().allowed());
         timeSource.advance(100);
-        assertFalse(tokenBucketLimiter.allow());
-        assertFalse(tokenBucketLimiter.allow());
-        assertFalse(tokenBucketLimiter.allow());
+        assertFalse(tokenBucketLimiter.allow().allowed());
+        assertFalse(tokenBucketLimiter.allow().allowed());
+        assertFalse(tokenBucketLimiter.allow().allowed());
     }
 
     @Test
@@ -110,14 +110,14 @@ class TokenBucketLimiterTest {
         double refillRatePerMillis = 0.001;
         FakeTimeSource timeSource = new FakeTimeSource();
         TokenBucketLimiter tokenBucketLimiter = new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource);
-        assertTrue(tokenBucketLimiter.allow());
+        assertTrue(tokenBucketLimiter.allow().allowed());
         for(int request=0;request<9;request++) {
             timeSource.advance(100);
-            assertFalse(tokenBucketLimiter.allow());
+            assertFalse(tokenBucketLimiter.allow().allowed());
         }
         // Advancing the clock by extra 1 ms to avoid precision error while using double data type
         timeSource.advance(101);
-        assertTrue(tokenBucketLimiter.allow());
+        assertTrue(tokenBucketLimiter.allow().allowed());
     }
 
     @Test
@@ -133,7 +133,7 @@ class TokenBucketLimiterTest {
         for(int numThread = 0; numThread < numberOfThreads; numThread++) {
             Thread worker = new Thread(() -> {
                 for(int numCall = 0; numCall < totalNumberOfCallsPerThread; numCall++) {
-                    if(tokenBucketLimiter.allow()) {
+                    if(tokenBucketLimiter.allow().allowed()) {
                         totalCallsAllowed.incrementAndGet();
                     }
                 }

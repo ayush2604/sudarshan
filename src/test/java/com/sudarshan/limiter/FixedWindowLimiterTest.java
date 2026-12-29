@@ -20,10 +20,10 @@ class FixedWindowLimiterTest {
         long windowDurationInMillis = 10_000;
         FakeTimeSource timeSource = new FakeTimeSource();
         FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
-        assertTrue(fixedWindowLimiter.allow());
-        assertTrue(fixedWindowLimiter.allow());
-        assertTrue(fixedWindowLimiter.allow());
-        assertFalse(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertFalse(fixedWindowLimiter.allow().allowed());
     }
 
     @Test
@@ -32,12 +32,12 @@ class FixedWindowLimiterTest {
         long windowDurationInMillis = 2_000;
         FakeTimeSource timeSource = new FakeTimeSource();
         FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
-        assertTrue(fixedWindowLimiter.allow());
-        assertTrue(fixedWindowLimiter.allow());
-        assertTrue(fixedWindowLimiter.allow());
-        assertFalse(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertFalse(fixedWindowLimiter.allow().allowed());
         timeSource.advance(2_500);
-        assertTrue(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow().allowed());
     }
 
     @Test
@@ -46,14 +46,14 @@ class FixedWindowLimiterTest {
         long windowDurationInMillis = 10_000;
         FakeTimeSource timeSource = new FakeTimeSource();
         FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
-        assertTrue(fixedWindowLimiter.allow());
-        assertTrue(fixedWindowLimiter.allow());
-        assertTrue(fixedWindowLimiter.allow());
-        assertFalse(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertFalse(fixedWindowLimiter.allow().allowed());
         timeSource.advance(9_999);
-        assertFalse(fixedWindowLimiter.allow());
+        assertFalse(fixedWindowLimiter.allow().allowed());
         timeSource.advance(1);
-        assertTrue(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow().allowed());
     }
 
     @Test
@@ -80,7 +80,7 @@ class FixedWindowLimiterTest {
         long windowDurationInMillis = 1_000;
         FakeTimeSource timeSource = new FakeTimeSource();
         FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
-        assertFalse(fixedWindowLimiter.allow());
+        assertFalse(fixedWindowLimiter.allow().allowed());
     }
 
     @Test
@@ -90,14 +90,14 @@ class FixedWindowLimiterTest {
         FakeTimeSource timeSource = new FakeTimeSource();
         FixedWindowLimiter fixedWindowLimiter = new FixedWindowLimiter(requests,windowDurationInMillis,timeSource);
         timeSource.advance(9_900);
-        assertTrue(fixedWindowLimiter.allow());
-        assertTrue(fixedWindowLimiter.allow());
-        assertTrue(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertTrue(fixedWindowLimiter.allow().allowed());
         timeSource.advance(100);
-        assertTrue(fixedWindowLimiter.allow());
-        assertTrue(fixedWindowLimiter.allow());
-        assertTrue(fixedWindowLimiter.allow());
-        assertFalse(fixedWindowLimiter.allow());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertTrue(fixedWindowLimiter.allow().allowed());
+        assertFalse(fixedWindowLimiter.allow().allowed());
     }
 
     @Test
@@ -113,7 +113,7 @@ class FixedWindowLimiterTest {
         for(int numThread = 0; numThread < numberOfThreads; numThread++) {
             Thread worker = new Thread(() -> {
                 for(int numCall = 0; numCall < totalNumberOfCallsPerThread; numCall++) {
-                    if(fixedWindowLimiter.allow()) {
+                    if(fixedWindowLimiter.allow().allowed()) {
                         totalCallsAllowed.incrementAndGet();
                     }
                 }
