@@ -1,4 +1,4 @@
-package com.sudarshan.limiter;
+package com.trafficinspector.limiter;
 
 class SystemTimeSource implements TimeSource {
     @Override
