@@ -18,6 +18,6 @@ class CheckController {
     @PostMapping("/v1/check")
     CheckResponse check(@RequestBody CheckRequest request) {
         LimitDecision limitDecision = this.perUserLimiter.allow(request.userId());
-        return new CheckResponse(limitDecision.allowed(), limitDecision.remaining(), (Long)limitDecision.retryAfterMillis()/1000L);
+        return CheckResponse.from(limitDecision);
     }
 }
