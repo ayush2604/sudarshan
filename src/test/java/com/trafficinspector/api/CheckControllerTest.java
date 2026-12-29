@@ -2,6 +2,8 @@ package com.trafficinspector.api;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -32,7 +34,8 @@ class CheckControllerTest {
          mockMvc.perform(post("/v1/check")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"rule\":\"login\"}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.userId").exists());
     }
 
     @Test
@@ -40,7 +43,8 @@ class CheckControllerTest {
          mockMvc.perform(post("/v1/check")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"rule\":\"login\",\"userId\":\"\"}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.userId").exists());
     }
 
     @Test
@@ -48,7 +52,8 @@ class CheckControllerTest {
          mockMvc.perform(post("/v1/check")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"userId\":\"AAAAA\"}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.rule").exists());
     }
 
     @Test
@@ -56,6 +61,7 @@ class CheckControllerTest {
          mockMvc.perform(post("/v1/check")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"rule\":\"\",\"userId\":\"AAAAA\"}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.rule").exists());
     }
 }
