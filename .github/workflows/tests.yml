@@ -15,7 +15,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: mvn -ntp compile
+      - run: mvn -ntp test-compile
 
   tests:
     needs: compile
