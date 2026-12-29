@@ -1,4 +1,4 @@
-package com.sudarshan;
+package com.sudarshan.limiter;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;

@@ -1,4 +1,4 @@
-package com.sudarshan;
+package com.sudarshan.limiter;
 
 import java.util.function.Supplier;
 import java.util.Map;
