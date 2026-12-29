@@ -1,0 +1,59 @@
+package com.trafficinspector.api;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import org.junit.jupiter.api.Test;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class CheckControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void bothRuleAndUserId() throws Exception {
+         mockMvc.perform(post("/v1/check")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rule\":\"login\",\"userId\":\"AAAAA\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void noUserId() throws Exception {
+         mockMvc.perform(post("/v1/check")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rule\":\"login\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void emptyUserId() throws Exception {
+         mockMvc.perform(post("/v1/check")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rule\":\"login\",\"userId\":\"\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void noRule() throws Exception {
+         mockMvc.perform(post("/v1/check")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"userId\":\"AAAAA\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void emptyRule() throws Exception {
+         mockMvc.perform(post("/v1/check")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rule\":\"\",\"userId\":\"AAAAA\"}"))
+                .andExpect(status().isBadRequest());
+    }
+}

@@ -1,11 +1,13 @@
 package com.trafficinspector.api;
 
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
-import com.trafficinspector.limiter.PerUserLimiter;
 import com.trafficinspector.limiter.LimitDecision;
+import com.trafficinspector.limiter.PerUserLimiter;
+
+import jakarta.validation.Valid;
 
 @RestController
 class CheckController {
@@ -16,7 +18,7 @@ class CheckController {
     }
 
     @PostMapping("/v1/check")
-    CheckResponse check(@RequestBody CheckRequest request) {
+    CheckResponse check(@Valid @RequestBody CheckRequest request) {
         LimitDecision limitDecision = this.perUserLimiter.allow(request.userId());
         return CheckResponse.from(limitDecision);
     }
