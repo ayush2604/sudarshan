@@ -2,8 +2,14 @@ package com.sudarshan;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.ArrayList;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 class PerUserLimiterTest {
 
@@ -56,5 +62,35 @@ class PerUserLimiterTest {
         assertTrue(perUserLimiter.allow("AAAAA"));
         assertTrue(perUserLimiter.allow("AAAAA"));
         assertFalse(perUserLimiter.allow("AAAAA"));
+    }
+
+    @Test
+    void multipleThreadsCannotExceedLimit() throws InterruptedException {
+        long maxTokens = 1;
+        double refillRatePerMillis = 0.01;
+        FakeTimeSource timeSource = new FakeTimeSource();
+        PerUserLimiter perUserLimiter = new PerUserLimiter(
+            () -> new TokenBucketLimiter(maxTokens,refillRatePerMillis,timeSource)
+        );
+        int totalNumberOfUsers = 1000;
+        int numberOfThreads = 10;
+        AtomicInteger totalCallsAllowed = new AtomicInteger(0);
+        List<Thread> callingThreads = new ArrayList<>();
+        for(int numThread = 0; numThread < numberOfThreads; numThread++) {
+            Thread worker = new Thread(() -> {
+                for(int numCall = 0; numCall < totalNumberOfUsers; numCall++) {
+                    String username = "User" + Integer.toString(numCall);
+                    if(perUserLimiter.allow(username)) {
+                        totalCallsAllowed.incrementAndGet();
+                    }
+                }
+            });
+            callingThreads.add(worker);
+            worker.start();
+        }
+        for(int numThread = 0; numThread < numberOfThreads; numThread++) {
+            callingThreads.get(numThread).join();
+        }
+        assertEquals(maxTokens*totalNumberOfUsers,totalCallsAllowed.get());
     }
 }
