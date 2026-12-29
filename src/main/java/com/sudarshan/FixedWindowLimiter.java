@@ -21,7 +21,7 @@ class FixedWindowLimiter implements RateLimiter {
     }
 
     @Override
-    public boolean allow() {
+    public synchronized boolean allow() {
         long requestTimestamp = timeSource.currentTimeMillis();
         long durationElapsed = requestTimestamp - this.currentWindowStartTimestamp;
         if(durationElapsed >= this.windowDurationInMillis) {
