@@ -7,6 +7,9 @@ It is a learning project, still in progress.
 ## Run it
 
 You need Java 17 and Maven.
+You need to install Docker and run the docker container with the database.
+Copy .env.example to .env, and put a password of your own.
+Start the database, and then start the program.
 
 ```
 git clone https://github.com/ayush2604/traffic-inspector.git
