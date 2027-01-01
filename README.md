@@ -6,17 +6,16 @@ It is a learning project, still in progress.
 
 ## Run it
 
-You need Java 17 and Maven.
-You need to install Docker and run the docker container with the database.
-Copy .env.example to .env, and put a password of your own.
-Start the database, and then start the program.
+You need Java 17, Docker and Maven.
 
 ```
 git clone https://github.com/ayush2604/traffic-inspector.git
 cd traffic-inspector
+cp .env.example .env
+docker compose up -d
 mvn spring-boot:run
 ```
-
+Change the password in .env before the first docker compose up -d, because the database keeps the first one it gets.
 It starts on http://localhost:8080.
 
 ## Check a request
@@ -60,6 +59,8 @@ A blocked user still gets status 200, because the check itself worked. Your back
 ```
 
 ## Run the tests
+
+Docker must be running, but your own database and .env are not needed.
 
 ```
 mvn clean test
