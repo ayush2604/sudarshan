@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: traffic_inspector
+      POSTGRES_USER: traffic_inspector
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set it in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    mem_limit: 256m
+    cpus: 1
+
+volumes:
+  postgres-data:
