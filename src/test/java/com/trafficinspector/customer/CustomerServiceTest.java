@@ -26,20 +26,23 @@ class CustomerServiceTest {
 
     @Test
     void passwordIsNotStoredInDatabase() {
-        CustomerResponse customerResponse = customerService.signUp(new CreateCustomerRequest("CCCCC", "ccccc@example.com", "fake-hash"));
+        String password = "my-secret-1";
+        CustomerResponse customerResponse = customerService.signUp(new CreateCustomerRequest("CCCCC", "ccccc@example.com", password));
         String storedHash = jdbcClient.sql("select password_hash from customers where email = :email")
                                     .param("email","ccccc@example.com")
                                     .query(String.class)
                                     .single();
-        assertNotEquals("fake-hash", storedHash);
+        assertNotEquals(password, storedHash);
     }
 
     @Test
     void hashedPasswordMatches() {
+        String password = "my-secret-1";
+        CustomerResponse customerResponse = customerService.signUp(new CreateCustomerRequest("DDDDD", "ddddd@example.com", password));
         String storedHash = jdbcClient.sql("select password_hash from customers where email = :email")
-                                    .param("email","ccccc@example.com")
+                                    .param("email","ddddd@example.com")
                                     .query(String.class)
                                     .single();
-        assertTrue(passwordEncoder.matches("fake-hash", storedHash));
+        assertTrue(passwordEncoder.matches(password, storedHash));
     }
 }
