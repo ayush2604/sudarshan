@@ -29,8 +29,7 @@ class CustomerServiceTest {
     @Test
     void passwordIsNotStoredInDatabase() {
         String password = "my-secret-1";
-        @SuppressWarnings("unused")
-        CustomerResponse customerResponse = customerService.signUp(new CreateCustomerRequest("CCCCC", "ccccc@example.com", password));
+        customerService.signUp(new CreateCustomerRequest("CCCCC", "ccccc@example.com", password));
         String storedHash = jdbcClient.sql("select password_hash from customers where email = :email")
                                     .param("email","ccccc@example.com")
                                     .query(String.class)
@@ -41,8 +40,7 @@ class CustomerServiceTest {
     @Test
     void hashedPasswordMatches() {
         String password = "my-secret-1";
-        @SuppressWarnings("unused")
-        CustomerResponse customerResponse = customerService.signUp(new CreateCustomerRequest("DDDDD", "ddddd@example.com", password));
+        customerService.signUp(new CreateCustomerRequest("DDDDD", "ddddd@example.com", password));
         String storedHash = jdbcClient.sql("select password_hash from customers where email = :email")
                                     .param("email","ddddd@example.com")
                                     .query(String.class)

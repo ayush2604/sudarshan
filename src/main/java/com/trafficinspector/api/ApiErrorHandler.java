@@ -35,7 +35,7 @@ public class ApiErrorHandler {
     ProblemDetail handleEmailAlreadyExists(EmailAlreadyUsedException exception) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
             HttpStatus.CONFLICT, 
-            "Email ID already in use."
+            "This email is already in use."
         );
         return problem;
     }
