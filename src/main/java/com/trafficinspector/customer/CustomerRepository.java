@@ -1,5 +1,7 @@
 package com.trafficinspector.customer;
 
+import java.util.Optional;
+
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -22,5 +24,15 @@ class CustomerRepository {
             .param("password_hash", passwordHash)
             .query(CustomerResponse.class)
             .single();
+    }
+
+    Optional<StoredCredentials> findByEmail(String email) {
+        return jdbcClient.sql("""
+            select id, password_hash from customers
+            where email = :email
+            """)
+            .param("email", email)
+            .query(StoredCredentials.class)
+            .optional();
     }
 }

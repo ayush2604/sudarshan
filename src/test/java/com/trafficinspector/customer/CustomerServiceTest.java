@@ -11,10 +11,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.trafficinspector.TestDatabaseConfig;
 
 @Tag("Database")
+@Transactional
 @SpringBootTest
 @Import(TestDatabaseConfig.class)
 class CustomerServiceTest {
