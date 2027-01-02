@@ -7,6 +7,9 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
 
+import org.springframework.stereotype.Component;
+
+@Component
 public class SecretTokens {
     private final SecureRandom random = new SecureRandom();
 
