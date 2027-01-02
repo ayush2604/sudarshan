@@ -3,6 +3,7 @@ package com.trafficinspector.customer;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.trafficinspector.TestDatabaseConfig;
 
+@Tag("Database")
 @SpringBootTest
 @Import(TestDatabaseConfig.class)
 class CustomerServiceTest {
@@ -27,6 +29,7 @@ class CustomerServiceTest {
     @Test
     void passwordIsNotStoredInDatabase() {
         String password = "my-secret-1";
+        @SuppressWarnings("unused")
         CustomerResponse customerResponse = customerService.signUp(new CreateCustomerRequest("CCCCC", "ccccc@example.com", password));
         String storedHash = jdbcClient.sql("select password_hash from customers where email = :email")
                                     .param("email","ccccc@example.com")
@@ -38,6 +41,7 @@ class CustomerServiceTest {
     @Test
     void hashedPasswordMatches() {
         String password = "my-secret-1";
+        @SuppressWarnings("unused")
         CustomerResponse customerResponse = customerService.signUp(new CreateCustomerRequest("DDDDD", "ddddd@example.com", password));
         String storedHash = jdbcClient.sql("select password_hash from customers where email = :email")
                                     .param("email","ddddd@example.com")

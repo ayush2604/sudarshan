@@ -73,4 +73,20 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.password").doesNotExist())
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
     }
+
+    @Test
+    void emailShouldBeLowerCase() throws Exception{
+        mockMvc.perform(post("/v1/customers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"HHHHH\",\"email\":\"hhhhh@example.com\",\"password\":\"my-secret-1\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.email").exists())
+                .andExpect(jsonPath("$.createdAt").exists());
+
+        mockMvc.perform(post("/v1/customers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"HHHHH\",\"email\":\"HHHHH@example.com\",\"password\":\"my-secret-1\"}"))
+                .andExpect(status().isConflict());
+    }
 }
