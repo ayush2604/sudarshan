@@ -12,6 +12,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.trafficinspector.customer.EmailAlreadyUsedException;
+
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class ApiErrorHandler {
@@ -26,6 +28,15 @@ public class ApiErrorHandler {
             "Some fields are missing or empty."
         );
         problem.setProperty("fields", fields);
+        return problem;
+    }
+
+    @ExceptionHandler(EmailAlreadyUsedException.class)
+    ProblemDetail handleEmailAlreadyExists(EmailAlreadyUsedException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.CONFLICT, 
+            "This email is already in use."
+        );
         return problem;
     }
 }

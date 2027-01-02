@@ -18,6 +18,34 @@ mvn spring-boot:run
 Change the password in .env before the first docker compose up -d, because the database keeps the first one it gets.
 It starts on http://localhost:8080.
 
+## Sign up
+
+`POST /v1/customers`
+
+```json
+{ "name": "Asha", "email": "asha@example.com", "password": "my-secret-1" }
+```
+
+| Field | Rules |
+|---|---|
+| `name` | Required |
+| `email` | Required, a valid address. Stored in lowercase |
+| `password` | Required, 8 to 72 characters. Only a BCrypt hash is stored |
+
+**Created (201)**
+
+```json
+{ "id": 1, "name": "Asha", "email": "asha@example.com", "createdAt": "2027-01-02T12:54:43.651385Z" }
+```
+
+**Email already taken (409)**
+
+```json
+{ "title": "Conflict", "status": 409, "detail": "This email is already in use." }
+```
+
+Missing or invalid fields give a 400, in the format shown under "Check a request".
+
 ## Check a request
 
 `POST /v1/check`
@@ -74,3 +102,6 @@ GitHub Actions runs them on every pull request, and again after each merge to `m
 - `rule` is ignored, so all rule names share the same count.
 - Counts are kept in memory. They are lost on a restart, and two copies of the service would count separately.
 - Memory use grows with every new user, because old users are never removed.
+- Signing up doesn't protect anything yet: there is no login, and `/v1/check` works without an account.
+- The 409 at sign up shows that an email is registered.
+- A password of up to 72 characters can still be too long for BCrypt, which allows 72 bytes. Letters such as `é` take more than one byte, and the request then fails with a 500.

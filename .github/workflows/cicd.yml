@@ -1,4 +1,4 @@
-name: Tests
+name: CI/CD
 
 on:
   pull_request:
@@ -25,9 +25,11 @@ jobs:
       matrix:
         include:
           - type: unit
-            option: "-DexcludedGroups=Web"
+            option: "-DexcludedGroups=Web,Database"
           - type: web
             option: "-Dgroups=Web"
+          - type: database
+            option: "-Dgroups=Database"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
