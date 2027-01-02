@@ -1,0 +1,27 @@
+package com.trafficinspector.customer;
+
+import java.time.Instant;
+import java.time.ZoneOffset;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+@Repository
+class LoginTokenRepository {
+    private final JdbcClient jdbcClient;
+
+    LoginTokenRepository(JdbcClient jdbcClient) {
+        this.jdbcClient = jdbcClient;
+    }
+
+    void save(long customerId, String tokenHash, Instant expiresAt) {
+        jdbcClient.sql("""
+            insert into login_tokens(customer_id, token_hash, expires_at)
+            values (:customer_id, :token_hash, :expires_at)
+            """)
+            .param("customer_id", customerId)
+            .param("token_hash", tokenHash)
+            .param("expires_at", expiresAt.atOffset(ZoneOffset.UTC))
+            .update();
+    }
+}
