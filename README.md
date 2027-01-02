@@ -128,7 +128,6 @@ GitHub Actions runs them on every pull request, and again after each merge to `m
 - `rule` is ignored, so all rule names share the same count.
 - Counts are kept in memory. They are lost on a restart, and two copies of the service would count separately.
 - Memory use grows with every new user, because old users are never removed.
-- Signing up doesn't protect anything yet: there is no login, and `/v1/check` works without an account.
 - The 409 at sign up shows that an email is registered.
 - A password of up to 72 characters can still be too long for BCrypt, which allows 72 bytes. Letters such as `é` take more than one byte, and the request then fails with a 500.
 - Logging in gives a token, but no endpoint asks for it yet, and `/v1/check` works without an account.
