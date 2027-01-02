@@ -46,6 +46,32 @@ It starts on http://localhost:8080.
 
 Missing or invalid fields give a 400, in the format shown under "Check a request".
 
+## Log in
+
+`POST /v1/login`
+
+```json
+{ "email": "asha@example.com", "password": "my-secret-1" }
+```
+
+**Logged in (200)**
+
+```json
+{ "token": "srDmZ-2fivD25tswrUhHLNJGLa9iT9_fX6gKKoGbsCE", "expiresAt": "2027-01-03T16:45:10.123456Z" }
+```
+
+The token is valid for 24 hours and is shown only once. Only its hash is stored.
+
+**Wrong email or password (401)**
+
+```json
+{ "title": "Unauthorized", "status": 401, "detail": "Email or password is wrong." }
+```
+
+The reply is the same in both cases, so it doesn't show which emails are registered.
+
+Missing or invalid fields give a 400, in the format shown under "Check a request".
+
 ## Check a request
 
 `POST /v1/check`
@@ -105,3 +131,7 @@ GitHub Actions runs them on every pull request, and again after each merge to `m
 - Signing up doesn't protect anything yet: there is no login, and `/v1/check` works without an account.
 - The 409 at sign up shows that an email is registered.
 - A password of up to 72 characters can still be too long for BCrypt, which allows 72 bytes. Letters such as `é` take more than one byte, and the request then fails with a 500.
+- Logging in gives a token, but no endpoint asks for it yet, and `/v1/check` works without an account.
+- There is no logout, and expired tokens are never deleted.
+- Nothing limits login attempts, so someone can keep guessing passwords.
+- A login with an unknown email is answered faster than one with a wrong password, because no password is checked. Measuring that could show which emails are registered.
