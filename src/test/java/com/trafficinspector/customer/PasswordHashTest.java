@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-public class PasswordHashTest {
+class PasswordHashTest {
     
     @Test
     void hashSamePasswordTwice() {
